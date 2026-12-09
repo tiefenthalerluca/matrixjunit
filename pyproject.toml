@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "matrixjunit"
+version = "0.1.0"
+description = "Find missing and inconsistent tests across CI matrix jobs"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+keywords = ["junit", "ci", "testing", "matrix", "pytest"]
+classifiers = ["Development Status :: 3 - Alpha", "Environment :: Console", "Programming Language :: Python :: 3", "Topic :: Software Development :: Testing"]
+dependencies = []
+
+[project.scripts]
+matrixjunit = "matrixjunit.cli:main"
+
+[project.urls]
+Repository = "https://github.com/tiefenthalerluca/matrixjunit"
+Issues = "https://github.com/tiefenthalerluca/matrixjunit/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

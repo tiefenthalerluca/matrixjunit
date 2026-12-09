@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Demo" tests="3">
+  <testcase classname="Demo" name="test_login"/>
+  <testcase classname="Demo" name="test_api"/>
+  <testcase classname="Demo" name="test_export"/>
+</testsuite>

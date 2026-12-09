@@ -1,0 +1,4 @@
+include LICENSE README.md CONTRIBUTING.md CODE_OF_CONDUCT.md SECURITY.md CHANGELOG.md ROADMAP.md PUBLISHING.md
+recursive-include tests *.py
+recursive-include examples *.xml *.yml
+recursive-include docs *.md *.yml

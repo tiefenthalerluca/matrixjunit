@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Demo" tests="2" failures="1">
+  <testcase classname="Demo" name="test_login"/>
+  <testcase classname="Demo" name="test_api"><failure>Example only</failure></testcase>
+</testsuite>

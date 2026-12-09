@@ -30,6 +30,8 @@ Collect one XML file per environment or shard, even when tests fail. Download ar
 
 Test identity uses classname and name, with the immediate suite name as fallback if classname is absent. Duplicate identities are errors. UTF-8 XML only. DTDs and entity declarations rejected; report and matrix limits apply. Raw failure details are never printed, but identifiers can contain sensitive data. Use trusted reports, keep reports private if necessary. See the repository README for detailed limits.
 
+Compatibility is verified against synthetic reports in the JUnit shapes produced by common runners, including a Maven Surefire-style testsuite with `classname`, `failure`, `error` and `skipped` elements. This is not a claim of complete Surefire support: only UTF-8 XML without DTDs or entities is accepted, and Surefire rerun/flaky elements such as `rerunFailure` or `flakyFailure` are not interpreted as failures. Properties and captured output are ignored.
+
 ## GitHub Pages
 
 This Markdown site is ready for GitHub Pages branch deployment. In the repository settings select Pages, Deploy from a branch, main, /docs. Deployment has not been enabled or verified.

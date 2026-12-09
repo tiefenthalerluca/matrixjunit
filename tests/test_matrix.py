@@ -98,3 +98,15 @@ def test_terminal_escape(tmp_path, capsys):
     a = report(tmp_path, "a.xml", '<testsuite><testcase name="x&#10;y"/></testsuite>')
     assert main([f"linux={a}", f"win={a}", "--all"]) == 0
     assert 'x\\ny' in capsys.readouterr().out
+
+def test_read_report_accepts_utf8_bom(tmp_path):
+    xml = '<testsuite name="s"><testcase classname="X" name="a"/></testsuite>'
+    plain = report(tmp_path, "plain.xml", xml)
+    bom = tmp_path / "bom.xml"
+    bom.write_text(xml, encoding="utf-8-sig")
+
+    expected = {Identity("X", "a"): "passed"}
+    assert read_report(plain) == expected
+    assert read_report(bom) == expected
+    assert read_report(bom) == read_report(plain)
+

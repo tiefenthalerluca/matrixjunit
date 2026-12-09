@@ -98,3 +98,66 @@ def test_terminal_escape(tmp_path, capsys):
     a = report(tmp_path, "a.xml", '<testsuite><testcase name="x&#10;y"/></testsuite>')
     assert main([f"linux={a}", f"win={a}", "--all"]) == 0
     assert 'x\\ny' in capsys.readouterr().out
+
+
+# Synthetic Maven Surefire-style reports: one testsuite per class, with
+# classname on each testcase and failure, error and skipped child elements.
+# Metadata such as properties and system-out is intentionally included.
+SUREFIRE_LINUX = '''<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" version="3.0"
+           name="com.example.CalculatorTest" time="0.041" tests="4"
+           errors="1" skipped="1" failures="1">
+  <properties>
+    <property name="java.version" value="17"/>
+  </properties>
+  <testcase name="testAdd" classname="com.example.CalculatorTest" time="0.01"/>
+  <testcase name="testDivide" classname="com.example.CalculatorTest" time="0.01">
+    <failure message="expected: &lt;2&gt; but was: &lt;1&gt;" type="org.opentest4j.AssertionFailedError">stack trace</failure>
+  </testcase>
+  <testcase name="testMultiply" classname="com.example.CalculatorTest" time="0.01">
+    <skipped message="disabled on this platform"/>
+  </testcase>
+  <testcase name="testBroken" classname="com.example.CalculatorTest" time="0.01">
+    <error message="boom" type="java.lang.IllegalStateException">stack trace</error>
+  </testcase>
+  <system-out>captured output</system-out>
+</testsuite>
+'''
+
+# Second environment: testMultiply is intentionally absent, and testDivide
+# was skipped instead of failing.
+SUREFIRE_WINDOWS = '''<?xml version="1.0" encoding="UTF-8"?>
+<testsuite version="3.0" name="com.example.CalculatorTest" tests="3">
+  <testcase name="testAdd" classname="com.example.CalculatorTest"/>
+  <testcase name="testDivide" classname="com.example.CalculatorTest">
+    <skipped message="not supported on Windows"/>
+  </testcase>
+  <testcase name="testBroken" classname="com.example.CalculatorTest">
+    <error message="boom"/>
+  </testcase>
+</testsuite>
+'''
+
+
+def test_maven_surefire_fixture(tmp_path):
+    calc = "com.example.CalculatorTest"
+    linux = read_report(report(tmp_path, "linux.xml", SUREFIRE_LINUX))
+    windows = read_report(report(tmp_path, "windows.xml", SUREFIRE_WINDOWS))
+    assert linux == {Identity(calc, "testAdd"): "passed",
+                     Identity(calc, "testDivide"): "failure",
+                     Identity(calc, "testMultiply"): "skipped",
+                     Identity(calc, "testBroken"): "error"}
+    assert windows == {Identity(calc, "testAdd"): "passed",
+                       Identity(calc, "testDivide"): "skipped",
+                       Identity(calc, "testBroken"): "error"}
+    rows = {row.test.name: row for row in compare({"linux": linux, "windows": windows})}
+    assert rows["testAdd"].outcomes == ("passed", "passed")
+    assert not (rows["testAdd"].missing or rows["testAdd"].inconsistent
+                or rows["testAdd"].failed)
+    assert rows["testDivide"].outcomes == ("failure", "skipped")
+    assert rows["testDivide"].inconsistent and rows["testDivide"].failed
+    assert not rows["testDivide"].missing
+    assert rows["testMultiply"].outcomes == ("skipped", "missing")
+    assert rows["testMultiply"].missing and not rows["testMultiply"].inconsistent
+    assert rows["testBroken"].outcomes == ("error", "error")
+    assert rows["testBroken"].failed and not rows["testBroken"].inconsistent
